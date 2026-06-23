@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PulseGuard — see how your saving is worked out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E4E7DC;
+    --paper:#F7F6EF;
+    --ink:#1B2A22;
+    --ink-soft:#4B5C50;
+    --accent:#2F5D4F;
+    --accent-soft:#DCE6DF;
+    --rust:#A6531F;
+    --rust-soft:#F3E2D6;
+    --rule:#C9CEC0;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion:reduce){ html{ scroll-behavior:auto; } }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.55;
+  }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  a{ color:var(--accent); }
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 20px; }
+  .narrow{ max-width:560px; margin:0 auto; padding:0 20px; }
+
+  /* header */
+  header.site{
+    border-bottom:1px solid var(--rule);
+    padding:18px 0;
+  }
+  header.site .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:18px;
+  }
+  nav.site a{
+    font-size:13px;
+    font-weight:500;
+    text-decoration:none;
+    color:var(--ink-soft);
+    margin-left:22px;
+  }
+  nav.site a:hover{ color:var(--accent); }
+  .nav-cta{
+    background:var(--ink);
+    color:var(--paper) !important;
+    padding:8px 14px;
+    border-radius:7px;
+  }
+  .nav-cta:hover{ background:var(--accent); color:var(--paper) !important; }
+
+  /* hero */
+  section.hero{ padding:64px 0 56px; position:relative; overflow:hidden; }
+  section.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+    opacity:0.45;
+    pointer-events:none;
+  }
+  section.hero::after{
+    content:"";
+    position:absolute; top:0; bottom:0; left:64px; width:1px;
+    background:var(--rust);
+    opacity:0.3;
+    pointer-events:none;
+  }
+  .hero-scan{
+    position:absolute; top:0; left:-220px; bottom:0; width:220px;
+    background:linear-gradient(90deg, transparent, rgba(47,93,79,0.10), transparent);
+    pointer-events:none;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .hero-scan{ animation:scan 16s linear infinite; }
+  }
+  @keyframes scan{ to{ left:110%; } }
+  .hero-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center; position:relative; z-index:1; }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:38px;
+    line-height:1.15;
+    margin:0 0 16px;
+  }
+  .hero-lede{ font-size:16px; color:var(--ink-soft); margin:0 0 26px; max-width:460px; }
+  .primary-cta{
+    display:inline-block;
+    background:var(--ink);
+    color:var(--paper);
+    text-decoration:none;
+    padding:13px 22px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:14.5px;
+  }
+  .primary-cta:hover{ background:var(--accent); }
+
+  .stat-card{
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:24px 24px 20px;
+    box-shadow:0 1px 0 var(--rule), 0 18px 40px -28px rgba(27,42,34,0.35);
+  }
+  .stat-card h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:15px;
+    margin:0 0 16px;
+  }
+  .stat-row{ margin-bottom:14px; }
+  .stat-row .stat-label{
+    display:flex; justify-content:space-between;
+    font-size:12.5px; color:var(--ink-soft); margin-bottom:6px;
+  }
+  .stat-row .stat-label .mono{ font-family:'IBM Plex Mono',monospace; font-weight:600; }
+  .bar-track{ height:8px; border-radius:5px; background:var(--rule); overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:5px; }
+  .bar-fill.advertised{ width:38%; background:var(--rust); }
+  .bar-fill.actual{ width:31%; background:var(--accent); }
+  .stat-source{ font-size:11px; color:var(--ink-soft); margin:14px 0 0; }
+
+  /* value props */
+  section.props{ padding:48px 0 56px; }
+  section.props h2.section-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 28px;
+    text-align:center;
+  }
+  .props-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;
+  }
+  .prop-card{
+    background:transparent;
+    border-radius:var(--radius);
+    padding:0;
+    border:none;
+    perspective:1000px;
+    height:210px;
+    cursor:pointer;
+  }
+  .prop-card:focus-visible{ outline:2px solid var(--accent); outline-offset:4px; border-radius:var(--radius); }
+  .flip-inner{
+    position:relative;
+    width:100%; height:100%;
+    transition:transform 0.6s;
+    transform-style:preserve-3d;
+  }
+  .prop-card.flipped .flip-inner{ transform:rotateY(180deg); }
+  @media (prefers-reduced-motion:reduce){
+    .flip-inner{ transition:none; }
+  }
+  .flip-front, .flip-back{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:var(--radius);
+    border:1px solid var(--rule);
+    padding:22px 20px;
+    display:flex; flex-direction:column;
+    justify-content:center;
+  }
+  .flip-front{ background:var(--paper); }
+  .flip-back{ background:var(--accent-soft); transform:rotateY(180deg); }
+  .flip-front h3, .flip-back h3{
+    font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:0 0 8px;
+  }
+  .flip-front p, .flip-back p{ font-size:13.5px; color:var(--ink-soft); margin:0; }
+  .flip-hint{
+    display:block; margin-top:14px; font-size:11px; color:var(--accent); font-family:'IBM Plex Mono',monospace;
+  }
+
+  /* calculator section, reusing the ledger card pattern */
+  section.calc{ padding:8px 0 64px; }
+  .ledger{
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:32px 28px 28px;
+    position:relative;
+    box-shadow:0 1px 0 var(--rule), 0 18px 40px -28px rgba(27,42,34,0.35);
+  }
+  .ledger::before{
+    content:"";
+    position:absolute; top:0; left:24px; right:24px; height:0;
+    border-top:2px dashed var(--rule);
+  }
+  .ledger .eyebrow{ margin:18px 0 6px; }
+  .ledger h2.calc-title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:24px;
+    line-height:1.25;
+    margin:0 0 14px;
+  }
+  .ledger .lede{ font-size:14.5px; color:var(--ink-soft); margin:0 0 22px; }
+  .sceptic-note{
+    margin:0 0 24px;
+    padding:12px 14px;
+    border-left:3px solid var(--rust);
+    background:#fff;
+    border-radius:0 8px 8px 0;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .sceptic-note strong{ color:var(--rust); }
+  .inputs{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px 18px; margin-bottom:22px;
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .field input[type="number"], .field select{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px; color:var(--ink); background:#fff;
+    border:1px solid var(--rule); border-radius:6px; padding:8px 10px;
+  }
+  .field input[type="range"]{ width:100%; accent-color:var(--accent); }
+  .field output{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); }
+  .rule{ border-top:1px solid var(--rule); margin:10px 0 18px; }
+  .ledger-output{ list-style:none; margin:0 0 4px; padding:0; }
+  .ledger-output li{ display:flex; align-items:baseline; gap:8px; padding:6px 0; font-size:13.5px; }
+  .ledger-output li .label{ color:var(--ink-soft); white-space:nowrap; }
+  .ledger-output li .filler{ flex:1; border-bottom:1px dotted var(--rule); height:0; margin-bottom:4px; }
+  .ledger-output li .value{ font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--accent); white-space:nowrap; }
+  .total-block{ margin-top:8px; border-top:1px solid var(--ink); padding-top:12px; }
+  .total-row{ display:flex; justify-content:space-between; align-items:baseline; font-family:'Fraunces',serif; font-weight:600; font-size:18px; padding:4px 0; }
+  .total-row .mono{ font-family:'IBM Plex Mono',monospace; }
+  .savings-row{ display:flex; justify-content:space-between; font-size:13.5px; color:var(--ink-soft); padding:2px 0 10px; }
+  .savings-row .mono{ font-family:'IBM Plex Mono',monospace; color:var(--accent); }
+  details{ margin:18px 0 0; border:1px solid var(--rule); border-radius:8px; background:var(--accent-soft); }
+  details summary{ cursor:pointer; list-style:none; padding:10px 14px; font-size:13px; font-weight:600; color:var(--accent); }
+  details summary::-webkit-details-marker{ display:none; }
+  details p{ margin:0; padding:0 14px 14px; font-size:12.5px; color:var(--ink-soft); }
+  .cta{
+    width:100%; margin-top:22px; padding:13px 16px; border:none; border-radius:8px;
+    background:var(--ink); color:var(--paper); font-family:'Inter',sans-serif;
+    font-weight:600; font-size:14.5px; cursor:pointer;
+  }
+  .cta:hover{ background:var(--accent); }
+  .cta-note{ margin:10px 0 0; font-size:12.5px; color:var(--accent); }
+  .disclosure{ margin:18px 0 0; font-size:11.5px; color:var(--ink-soft); border-top:1px dashed var(--rule); padding-top:12px; }
+  @media (prefers-reduced-motion:no-preference){
+    .value.pulse{ animation:pulse 0.5s ease; }
+    @keyframes pulse{ 0%{ background:var(--accent-soft); } 100%{ background:transparent; } }
+  }
+
+  /* faq */
+  section.faq{ padding:8px 0 64px; }
+  section.faq h2.section-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin:0 0 22px; text-align:center;
+  }
+  details.faq-item{ background:var(--paper); border:1px solid var(--rule); border-radius:8px; margin-bottom:10px; }
+  details.faq-item summary{ color:var(--ink); }
+  details.faq-item p{ color:var(--ink-soft); }
+
+  /* pipeline */
+  section.pipeline{ padding:8px 0 64px; }
+  section.pipeline h2.section-title{
+    font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin:0 0 14px; text-align:center;
+  }
+  .pipeline-lede{
+    font-size:14px; color:var(--ink-soft); text-align:center; max-width:560px; margin:0 auto 32px;
+  }
+  .pipeline-strip{ display:flex; align-items:flex-start; gap:14px; }
+  .pipeline-step{
+    flex:1;
+    background:var(--paper);
+    border:1px solid var(--rule);
+    border-radius:8px;
+  }
+  .pipeline-step summary{
+    cursor:pointer; list-style:none; padding:14px 16px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .pipeline-step summary::-webkit-details-marker{ display:none; }
+  .pipeline-step .step-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--accent);
+  }
+  .pipeline-step .step-role{
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px; color:var(--ink);
+  }
+  .pipeline-step .step-line{ font-size:12.5px; color:var(--ink-soft); }
+  .pipeline-step p{ margin:0; padding:0 16px 16px; font-size:12.5px; color:var(--ink-soft); }
+  .step-arrow{ font-size:20px; color:var(--accent); padding-top:18px; }
+  @media (max-width:760px){
+    .pipeline-strip{ flex-direction:column; }
+    .step-arrow{ align-self:center; padding:4px 0; transform:rotate(90deg); }
+  }
+
+  /* footer */
+  footer.site{ border-top:1px solid var(--rule); padding:28px 0 40px; }
+  footer.site p{ font-size:11.5px; color:var(--ink-soft); margin:0 0 6px; }
+
+  @media (max-width:760px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .props-grid{ grid-template-columns:1fr; }
+    h1{ font-size:30px; }
+    nav.site a:not(.nav-cta){ display:none; }
+  }
+  @media (max-width:480px){
+    .inputs{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <span class="logo">PulseGuard</span>
+    <nav class="site">
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="#how-we-built-it">How it's built</a>
+      <a href="#calculator" class="nav-cta">Get my estimate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-scan" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Driving data, with the math shown</p>
+      <h1>Stop guessing what your driving data is worth.</h1>
+      <p class="hero-lede">Most usage-based insurance offers lead with one big advertised percentage. We lead with the actual line items, so you can check the number yourself before you decide to share anything.</p>
+      <a href="#calculator" class="primary-cta">See your real numbers</a>
+    </div>
+    <div class="stat-card">
+      <h2>Renewal reality check</h2>
+      <div class="stat-row">
+        <div class="stat-label"><span>What most drivers actually see at renewal</span><span class="mono">31%</span></div>
+        <div class="bar-track"><div class="bar-fill actual"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-label"><span>vs. the discount ceiling typically advertised</span><span class="mono">up to 30–40%</span></div>
+        <div class="bar-track"><div class="bar-fill advertised"></div></div>
+      </div>
+      <p class="stat-source">Source: Maryland Insurance Administration telematics survey.</p>
+    </div>
+  </div>
+</section>
+
+<section class="props" id="how-it-works">
+  <div class="wrap">
+    <h2 class="section-title">Why we built this differently</h2>
+    <div class="props-grid">
+      <div class="prop-card" tabindex="0" role="button" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <h3>We show every line</h3>
+            <p>No combined headline number to take on faith.</p>
+            <span class="flip-hint">Tap to see why →</span>
+          </div>
+          <div class="flip-back">
+            <h3>Why it matters</h3>
+            <p>Headline discounts hide more than they reveal. We list every factor that built your number, the same way a receipt itemises a bill.</p>
+          </div>
+        </div>
+      </div>
+      <div class="prop-card" tabindex="0" role="button" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <h3>No data resale, ever</h3>
+            <p>What gets collected stays explained in plain language.</p>
+            <span class="flip-hint">Tap to see why →</span>
+          </div>
+          <div class="flip-back">
+            <h3>Why it matters</h3>
+            <p>Privacy worry rarely comes from the data itself. It comes from not knowing where it ends up. It's contractually never sold to a third party.</p>
+          </div>
+        </div>
+      </div>
+      <div class="prop-card" tabindex="0" role="button" aria-pressed="false">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <h3>Leave anytime, deletion included</h3>
+            <p>Stop sharing whenever you like, and ask us to delete what's been collected.</p>
+            <span class="flip-hint">Tap to see why →</span>
+          </div>
+          <div class="flip-back">
+            <h3>Why it matters</h3>
+            <p>Segment 2's research found that privacy concern eases when people know they can stop and have their data deleted on request, not when they're promised a bigger discount.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="calculator">
+  <div class="narrow">
+    <div class="ledger">
+      <p class="eyebrow">PulseGuard · driving data estimate</p>
+      <h2 class="calc-title">See exactly how your saving gets worked out</h2>
+      <p class="lede">Adjust the numbers below and watch your estimate build up, one factor at a time.</p>
+      <p class="disclosure" style="margin-top:0; border-top:none; padding-top:0;">This is an AI-assisted illustrative estimate, shown to you before you enter anything — not a guaranteed PulseGuard quote.</p>
+
+      <p class="sceptic-note"><strong>Why this matters:</strong> across the market, drivers who sign up for telematics programmes typically see far smaller savings at renewal than the headline discount they were shown. This calculator shows you the actual line items so you can check the math yourself.</p>
+
+      <form class="inputs" onsubmit="return false;">
+        <div class="field">
+          <label for="premium">Current monthly premium (€)</label>
+          <input type="number" id="premium" value="115" min="20" max="500" step="1">
+        </div>
+        <div class="field">
+          <label for="mileage">Annual mileage</label>
+          <select id="mileage">
+            <option value="6000">Under 8,000 mi/yr</option>
+            <option value="10000" selected>8,000–12,000 mi/yr</option>
+            <option value="15000">12,000–18,000 mi/yr</option>
+            <option value="20000">Over 18,000 mi/yr</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="age">Age band</label>
+          <select id="age">
+            <option value="young">18–24</option>
+            <option value="mid" selected>25–39</option>
+            <option value="established">40–59</option>
+            <option value="senior">60+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="years">Years driving</label>
+          <input type="range" id="years" min="0" max="40" value="10">
+          <output for="years" id="yearsOut">10 years</output>
+        </div>
+      </form>
+
+      <div class="rule"></div>
+
+      <ul class="ledger-output" id="ledgerLines" aria-live="polite"></ul>
+
+      <div class="total-block" aria-live="polite">
+        <div class="savings-row">
+          <span>Estimated monthly saving</span>
+          <span class="mono" id="savingAmount">€—</span>
+        </div>
+        <div class="total-row">
+          <span>New estimated premium</span>
+          <span class="mono" id="newPremium">€—</span>
+        </div>
+      </div>
+
+      <details>
+        <summary>How this is calculated</summary>
+        <p>This prototype uses a simplified, illustrative formula, not PulseGuard's actual underwriting model: a flat 8% credit for enabling data sharing, plus separate credits for lower mileage, more driving experience, and age band, capped at a 30% total discount. The real PulseGuard pricing engine would weigh far more signals than this.</p>
+      </details>
+
+      <button class="cta" type="button" onclick="document.getElementById('ctaNote').hidden=false;">I want to see my real quote</button>
+      <p id="ctaNote" class="cta-note" hidden>In the live product, this hands off into PulseGuard's actual consent flow and underwriting, not this illustrative calculator.</p>
+
+      <p class="disclosure">This is an AI-assisted illustrative estimate built as a course prototype, not a guaranteed PulseGuard quote. Actual pricing depends on full underwriting and PulseGuard's real terms.</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="narrow">
+    <h2 class="section-title">Common questions</h2>
+    <details class="faq-item">
+      <summary>What if my real renewal bill doesn't match this estimate?</summary>
+      <p>This calculator is illustrative. Real underwriting weighs more signals than the four shown here. The gap between an estimate and a final quote is exactly what we're trying to shrink by showing our method openly instead of just a headline number.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What exactly do you collect, and can you sell it?</summary>
+      <p>Only driving-related signals relevant to this programme, such as mileage and braking patterns. It's never sold to third parties, and you can request deletion at any time.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Can I stop sharing data later?</summary>
+      <p>Yes, anytime. Your premium reverts to the standard rate with no penalty.</p>
+    </details>
+  </div>
+</section>
+
+<section class="pipeline" id="how-we-built-it">
+  <div class="narrow" style="max-width:780px;">
+    <h2 class="section-title">Built by three AI agents, in the open</h2>
+    <p class="pipeline-lede">This page follows the same rule as the calculator above: show the line items, not just the result. Here's exactly how it got made, agent by agent. Tap any step for the detail.</p>
+    <div class="pipeline-strip">
+      <details class="pipeline-step">
+        <summary>
+          <span class="step-tag">Agent 1</span>
+          <span class="step-role">Researcher</span>
+          <span class="step-line">Diagnosed why 40% of policyholders refuse to share data</span>
+        </summary>
+        <p>Found that savings-scepticism is the most fixable segment: market data shows only 31% of telematics customers actually saw a lower bill at renewal, despite discounts advertised as high as 30–40%. Flagged privacy concerns and low awareness as separate, slower-moving segments.</p>
+      </details>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <details class="pipeline-step">
+        <summary>
+          <span class="step-tag">Agent 2</span>
+          <span class="step-role">Designer</span>
+          <span class="step-line">Turned the diagnosis into a transparency-led opt-in flow</span>
+        </summary>
+        <p>Decided to show savings line by line instead of one headline percentage, move the estimate before the consent screen, and explicitly avoid leading with "Save up to 40%" — the exact framing that created the scepticism in the first place.</p>
+      </details>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <details class="pipeline-step">
+        <summary>
+          <span class="step-tag">Agent 3</span>
+          <span class="step-role">Maker</span>
+          <span class="step-line">Built the calculator and this page around it</span>
+        </summary>
+        <p>Implemented the line-item savings ledger and the trust cards below, most tracing directly back to a Designer decision. Two early versions didn't: the hero briefly led with the advertised ceiling the Designer explicitly banned, and one trust card promised something no segment research supported. Both were caught and corrected — see the Failure Dossier.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Prototype built for an MSc coursework exercise. Not an official PulseGuard product.</p>
+    <p>© PulseGuard (fictitious business, used for academic purposes only).</p>
+  </div>
+</footer>
+
+<script>
+function flash(el){
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+}
+
+function calc(){
+  var premium = parseFloat(document.getElementById('premium').value) || 0;
+  var mileage = parseInt(document.getElementById('mileage').value, 10);
+  var age = document.getElementById('age').value;
+  var years = parseInt(document.getElementById('years').value, 10);
+
+  document.getElementById('yearsOut').textContent = years + (years === 1 ? ' year' : ' years');
+
+  var base = 8;
+  var mileageCredit = mileage < 8000 ? 10 : mileage < 12000 ? 7 : mileage < 18000 ? 4 : 1;
+  var ageCredit = age === 'senior' ? 6 : age === 'established' ? 5 : age === 'mid' ? 3 : 1;
+  var experienceCredit = Math.min(8, Math.floor(years / 5));
+
+  var totalPercent = Math.min(30, base + mileageCredit + ageCredit + experienceCredit);
+  var savingAmount = premium * totalPercent / 100;
+  var newPremium = premium - savingAmount;
+
+  var lines = [
+    ['Programme participation credit', base],
+    ['Low-mileage credit', mileageCredit],
+    ['Age-band credit', ageCredit],
+    ['Driving experience credit', experienceCredit]
+  ];
+
+  var list = document.getElementById('ledgerLines');
+  list.innerHTML = '';
+  lines.forEach(function(line){
+    var li = document.createElement('li');
+    var label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = line[0];
+    var filler = document.createElement('span');
+    filler.className = 'filler';
+    var value = document.createElement('span');
+    value.className = 'value';
+    value.textContent = '+' + line[1] + '%';
+    li.appendChild(label);
+    li.appendChild(filler);
+    li.appendChild(value);
+    list.appendChild(li);
+  });
+
+  var savingEl = document.getElementById('savingAmount');
+  var totalEl = document.getElementById('newPremium');
+  savingEl.textContent = '€' + savingAmount.toFixed(2) + ' (' + totalPercent + '%)';
+  totalEl.textContent = '€' + newPremium.toFixed(2);
+  flash(savingEl);
+  flash(totalEl);
+}
+
+['premium','mileage','age','years'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', calc);
+});
+
+calc();
+
+document.querySelectorAll('.prop-card').forEach(function(card){
+  function toggle(){
+    var flipped = card.classList.toggle('flipped');
+    card.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+  }
+  card.addEventListener('click', toggle);
+  card.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      toggle();
+    }
+  });
+});
+
+</script>
+</body>
+</html>
